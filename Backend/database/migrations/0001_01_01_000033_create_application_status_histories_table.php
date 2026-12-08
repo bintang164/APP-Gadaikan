@@ -17,7 +17,8 @@ return new class extends Migration
             $table->foreignId('changed_by')->nullable()->constrained('users')->nullOnDelete();
             $table->timestamps();
 
-            $table->index(['pawn_application_id', 'created_at']);
+            // Nama eksplisit: nama default Laravel melebihi batas 64 karakter MySQL.
+            $table->index(['pawn_application_id', 'created_at'], 'app_status_hist_app_created_idx');
         });
     }
 
