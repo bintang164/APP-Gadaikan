@@ -42,3 +42,7 @@ Histori commit disusun per fitur (database, backend API, panel admin, dan
 layar-layar Flutter) agar mudah ditelusuri. Folder hasil build Flutter
 (`frontend/build/`, `frontend/.dart_tool/`) dan dependensi backend
 (`Backend/vendor/`) tidak ikut ter-commit.
+
+## Kontributor
+
+- [@bintang164](https://github.com/bintang164) — pengembang utama (backend Laravel, aplikasi Flutter, dan panel admin web)
