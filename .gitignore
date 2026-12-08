@@ -1,0 +1,22 @@
+# OS / Editor
+.DS_Store
+.idea/
+.vscode/
+
+# Log
+*.log
+
+# Flutter build artifacts (root + frontend)
+**/build/
+**/.dart_tool/
+**/.flutter-plugins-dependencies
+.pub-cache/
+
+# Backend (Laravel)
+Backend/vendor/
+Backend/.env
+Backend/.env.backup
+
+# Salinan duplikat di dalam folder frontend (versi asli ada di folder Admin/ dan Backend/ root)
+frontend/Admin/
+frontend/Backend/
