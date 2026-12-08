@@ -13,24 +13,48 @@ Aplikasi pengajuan gadai digital (Flutter + Laravel) dengan panel admin web.
 
 ## Menjalankan
 
-### Backend (Laravel)
+### Backend (Laravel + MySQL Laragon)
+
+1. Nyalakan MySQL di Laragon, buat database `gadaikan` (atau import
+   `Database/gadaikan_laragon.sql`).
+2. Siapkan backend:
 
 ```bash
 cd Backend
-cp .env.example .env
+cp .env.example .env   # sesuaikan DB_* dengan MySQL Laragon (default: root, tanpa password)
 composer install
 php artisan key:generate
 php artisan migrate --seed
-php artisan serve
+php artisan serve --host=0.0.0.0 --port=8000
 ```
 
-### Frontend (Flutter)
+### Frontend (Flutter, terhubung ke Laravel)
+
+Jalankan dengan `AUTH_MODE=api` dan `API_BASE_URL` sesuai target:
 
 ```bash
 cd frontend
 flutter pub get
-flutter run
+
+# Android emulator (10.0.2.2 = localhost di mesin host)
+flutter run --dart-define=AUTH_MODE=api --dart-define=API_BASE_URL=http://10.0.2.2:8000/api
+
+# Windows desktop / Chrome
+flutter run -d windows --dart-define=AUTH_MODE=api --dart-define=API_BASE_URL=http://127.0.0.1:8000/api
+
+# HP fisik (satu Wi-Fi dengan laptop; ganti IP sesuai IP laptop, izinkan firewall bila diminta)
+flutter run --dart-define=AUTH_MODE=api --dart-define=API_BASE_URL=http://IP-LAPTOP:8000/api
 ```
+
+Di VS Code tersedia konfigurasi siap pakai di `frontend/.vscode/launch.json`
+(Gadaikan API Android Emulator / Windows-Chrome / HP Fisik Wi-Fi / Mock).
+
+Akun demo hasil seeder:
+
+| Peran | Email / HP | Password |
+| --- | --- | --- |
+| Admin | `admin.demo@gadaikan.test` | `demo1234` |
+| Pelanggan | daftar lewat form registrasi di aplikasi | — |
 
 ### Admin Web
 
