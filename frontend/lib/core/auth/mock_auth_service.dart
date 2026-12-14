@@ -30,6 +30,15 @@ class MockAuthService implements AuthService {
       email: 'demo@gadaikan.test',
       isDemo: true,
     ),
+    // Akun demo dengan email admin agar percobaan login memakai email
+    // tetap bisa dilakukan ketika aplikasi berjalan tanpa backend.
+    AuthUser(
+      id: 'demo-admin',
+      name: 'Admin Demo',
+      phone: '081200000000',
+      email: 'admin.demo@gadaikan.test',
+      isDemo: true,
+    ),
   ];
 
   @override
@@ -90,15 +99,17 @@ class MockAuthService implements AuthService {
 
     final String cleanName = name.trim();
     final String cleanPhone = phone.trim();
-    final String? cleanEmail =
-        (email == null || email.trim().isEmpty) ? null : email.trim();
+    final String? cleanEmail = (email == null || email.trim().isEmpty)
+        ? null
+        : email.trim();
 
     final List<AuthUser> accounts = await _loadAccounts();
     final Map<String, String> fieldErrors = <String, String>{};
 
     if (accounts.any(
       (AuthUser account) =>
-          _normalizeIdentifier(account.phone) == _normalizeIdentifier(cleanPhone),
+          _normalizeIdentifier(account.phone) ==
+          _normalizeIdentifier(cleanPhone),
     )) {
       fieldErrors['phone'] = 'Nomor HP sudah terdaftar pada data demo.';
     }

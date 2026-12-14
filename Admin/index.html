@@ -44,11 +44,16 @@
       <section id="loginCard" class="card" hidden>
         <h2>Masuk Admin</h2>
         <div class="grid">
-          <label><span>Nomor HP / email</span><input id="adminIdentifier" autocomplete="username" /></label>
+          <label><span>Email admin / nomor HP</span><input id="adminIdentifier" autocomplete="username" placeholder="admin.demo@gadaikan.test" /></label>
           <label><span>Kata sandi</span><input id="adminPassword" type="password" autocomplete="current-password" /></label>
         </div>
+        <p class="hint">
+          Gunakan email admin, misalnya <strong>admin.demo@gadaikan.test</strong>
+          dengan kata sandi <strong>demo1234</strong>.
+        </p>
         <div class="row">
           <button id="loginBtn" class="btn primary">Masuk</button>
+          <button id="demoLoginBtn" class="btn ghost" type="button">Isi akun admin demo</button>
           <span id="loginMessage" class="muted"></span>
         </div>
       </section>

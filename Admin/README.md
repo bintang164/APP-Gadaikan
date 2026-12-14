@@ -16,6 +16,10 @@ Buka `http://localhost:8080`.
 ## Konfigurasi
 
 - Isi **API base URL**, misalnya `http://127.0.0.1:8000/api`.
+  Jika diisi tanpa `/api`, panel menambahkan otomatis.
+- Login memakai **email admin**, contoh akun demo:
+  `admin.demo@gadaikan.test` / `demo1234`. Tombol
+  **Isi akun admin demo** mengisi kolom sekaligus masuk.
 - Pilih mode:
   - **Demo**: memakai data contoh berlabel; tombol aksi dinonaktifkan dan
     tidak ada klaim perubahan tersimpan di server.

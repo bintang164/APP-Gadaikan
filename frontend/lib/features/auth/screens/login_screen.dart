@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+
 import '../../../core/auth/auth_exception.dart';
 import '../../../core/state/app_state.dart';
 import '../../../core/theme/app_colors.dart';
@@ -72,7 +73,8 @@ class _LoginScreenState extends State<LoginScreen> {
   }
 
   String? _identifierValidator(String? value) {
-    final String? serverError = _fieldErrors['identifier'] ??
+    final String? serverError =
+        _fieldErrors['identifier'] ??
         _fieldErrors['email'] ??
         _fieldErrors['login'];
     if (serverError != null) return serverError;
@@ -91,17 +93,31 @@ class _LoginScreenState extends State<LoginScreen> {
     setState(() => _formError = null);
   }
 
+  void _fillAdminCredentials() {
+    _identifierController.text = 'admin.demo@gadaikan.test';
+    _passwordController.text = 'demo1234';
+    setState(() => _formError = null);
+  }
+
   void _showForgotPasswordDialog() {
+    final bool usesBackend = AppStateScope.of(context).usesBackend;
     showDialog<void>(
       context: context,
       builder: (ctx) => AlertDialog(
         title: const Text('Lupa kata sandi'),
-        content: const SingleChildScrollView(
+        content: SingleChildScrollView(
           child: Text(
-            'Pemulihan kata sandi belum tersedia karena backend Laravel '
-            'belum terhubung. Aplikasi tidak mengirim email/SMS apa pun.\n\n'
-            'Pada mode demo, gunakan akun demo 081234567890 dengan kata '
-            'sandi minimal 8 karakter, atau daftar akun demo baru.',
+            usesBackend
+                ? 'Pemulihan kata sandi belum tersedia pada versi ini. '
+                      'Gunakan akun demo backend admin.demo@gadaikan.test '
+                      'dengan kata sandi demo1234, atau hubungi admin '
+                      'melalui menu Pusat Bantuan & FAQ.'
+                : 'Pemulihan kata sandi belum tersedia karena backend Laravel '
+                      'belum terhubung. Aplikasi tidak mengirim email/SMS apa '
+                      'pun.\n\n'
+                      'Pada mode demo, gunakan akun demo 081234567890 dengan '
+                      'kata sandi minimal 8 karakter, atau daftar akun demo '
+                      'baru.',
           ),
         ),
         actions: [
@@ -116,6 +132,7 @@ class _LoginScreenState extends State<LoginScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final bool usesBackend = AppStateScope.of(context).usesBackend;
     return Scaffold(
       backgroundColor: AppColors.background,
       body: SafeArea(
@@ -214,23 +231,40 @@ class _LoginScreenState extends State<LoginScreen> {
                   backgroundColor: AppColors.primarySoft,
                   borderColor: AppColors.primary.withValues(alpha: 0.2),
                   padding: const EdgeInsets.all(14),
-                  child: Row(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      const Icon(
-                        Icons.info_outline_rounded,
-                        color: AppColors.primary,
-                        size: 20,
+                      Row(
+                        children: [
+                          const Icon(
+                            Icons.info_outline_rounded,
+                            color: AppColors.primary,
+                            size: 20,
+                          ),
+                          const SizedBox(width: 10),
+                          Expanded(
+                            child: Text(
+                              usesBackend
+                                  ? 'Akun demo backend (peran admin): '
+                                        'admin.demo@gadaikan.test · sandi '
+                                        'demo1234'
+                                  : 'Mode Demo: gunakan akun simulasi untuk '
+                                        'mencoba seluruh alur.',
+                              style: AppTextStyles.caption,
+                            ),
+                          ),
+                        ],
                       ),
-                      const SizedBox(width: 10),
-                      const Expanded(
-                        child: Text(
-                          'Mode Demo: gunakan akun simulasi untuk mencoba seluruh alur.',
-                          style: AppTextStyles.caption,
+                      Align(
+                        alignment: Alignment.centerRight,
+                        child: TextButton(
+                          onPressed: usesBackend
+                              ? _fillAdminCredentials
+                              : _fillDemoCredentials,
+                          child: Text(
+                            usesBackend ? 'Isi Akun Admin' : 'Isi Demo',
+                          ),
                         ),
-                      ),
-                      TextButton(
-                        onPressed: _fillDemoCredentials,
-                        child: const Text('Isi Demo'),
                       ),
                     ],
                   ),
@@ -246,9 +280,8 @@ class _LoginScreenState extends State<LoginScreen> {
                     ),
                     TextButton(
                       onPressed: () {
-                        Navigator.of(context).pushNamed(
-                          RegisterScreen.routeName,
-                        );
+                        Navigator.of(context)
+                            .pushNamed(RegisterScreen.routeName);
                       },
                       child: Text(
                         'Daftar Akun',

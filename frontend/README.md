@@ -25,7 +25,9 @@ Flutter (Android) dan disiapkan untuk backend Laravel REST API.
 - Token disimpan di **secure storage**; kata sandi **tidak pernah**
   disimpan. Sesi login bertahan setelah aplikasi ditutup.
 - Mode demo diberi label jelas; tidak ada klaim request API berhasil.
-  Akun demo awal: `081234567890` / kata sandi minimal 8 karakter.
+  Akun demo awal: `081234567890` / kata sandi minimal 8 karakter. Pada
+  mode API, layar login menampilkan akun admin demo
+  `admin.demo@gadaikan.test` dengan tombol **Isi Akun Admin**.
 - Home Dashboard: sapaan + avatar, hero card, CTA Ajukan Gadai, Pilih
   Layanan (Elektronik/Emas/BPKB), kartu Simulasi Gadai, Pengajuan
   Terakhir, Info & Promo, dan bottom navigation.
@@ -144,8 +146,14 @@ di-hard-code. Enam belas endpoint lain mengikuti `PRD_Gadaikan.md`.
 
 ## Akun demo
 
-- Nomor HP: `081234567890`, kata sandi: `demo1234` (atau minimal 8 karakter)
-- Atau daftar akun demo baru lewat tombol **Daftar Akun**.
+- Mode demo (tanpa backend): nomor HP `081234567890`, kata sandi
+  `demo1234` (atau minimal 8 karakter). Email admin demo
+  `admin.demo@gadaikan.test` juga diterima di mode ini.
+- Mode API (`--dart-define=AUTH_MODE=api`): gunakan akun backend,
+  misalnya email admin `admin.demo@gadaikan.test` dengan kata sandi
+  `demo1234`. Tombol **Isi Akun Admin** di layar login mengisi kredensial
+  tersebut secara otomatis.
+- Atau daftar akun baru lewat tombol **Daftar Akun**.
 
 Data demo hanya disimpan di perangkat. Jangan memasukkan data identitas
 atau dokumen asli.

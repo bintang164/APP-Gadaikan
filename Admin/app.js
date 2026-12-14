@@ -50,10 +50,26 @@ function setConfig() {
 }
 
 function loadConfig() {
-  $('baseUrl').value = localStorage.getItem('gadaikan_admin_base') || '';
-  $('modeSelect').value = localStorage.getItem('gadaikan_admin_mode') || 'demo';
-  state.base = $('baseUrl').value.replace(/\/+$/, '');
+  $('baseUrl').value = localStorage.getItem('gadaikan_admin_base') || defaultBase();
+  $('modeSelect').value = localStorage.getItem('gadaikan_admin_mode') || 'api';
+  state.base = normalizeBase($('baseUrl').value);
   state.mode = $('modeSelect').value;
+}
+
+function defaultBase() {
+  const rawHost = location.hostname;
+  const host = !rawHost || rawHost === 'localhost' ? '127.0.0.1' : rawHost;
+  const scheme = location.protocol === 'https:' ? 'https' : 'http';
+  return `${scheme}://${host}:8000/api`;
+}
+
+function normalizeBase(raw) {
+  let value = String(raw || '').trim();
+  if (!value) return '';
+  if (!/^https?:\/\//i.test(value)) value = `http://${value}`;
+  value = value.replace(/\/+$/, '');
+  if (!/\/api$/i.test(value)) value += '/api';
+  return value;
 }
 
 function toast(message) {
@@ -65,17 +81,37 @@ function toast(message) {
 }
 
 async function api(path, options = {}) {
-  if (!state.base) throw new Error('Isi API base URL terlebih dahulu.');
+  if (!state.base) {
+    throw new Error('Isi API base URL terlebih dahulu, misalnya http://127.0.0.1:8000/api.');
+  }
   const headers = { Accept: 'application/json', ...(options.headers || {}) };
   if (state.token) headers.Authorization = `Bearer ${state.token}`;
   if (options.body && !(options.body instanceof FormData)) {
     headers['Content-Type'] = 'application/json';
     options.body = JSON.stringify(options.body);
   }
-  const response = await fetch(`${state.base}${path}`, { ...options, headers });
+  let response;
+  try {
+    response = await fetch(`${state.base}${path}`, { ...options, headers });
+  } catch (_) {
+    throw new Error(
+      `Tidak dapat terhubung ke ${state.base}. Pastikan server Laravel berjalan.`,
+    );
+  }
+  const contentType = response.headers.get('content-type') || '';
   let payload = null;
-  try { payload = await response.json(); } catch (_) { /* respons kosong */ }
+  if (contentType.includes('application/json')) {
+    try { payload = await response.json(); } catch (_) { /* respons kosong */ }
+  } else {
+    try { await response.text(); } catch (_) { /* abaikan */ }
+  }
   if (!response.ok) {
+    if (!payload) {
+      throw new Error(
+        `Request gagal (${response.status}). Periksa API base URL (harus `
+        + 'mengarah ke /api) dan pastikan server Laravel berjalan.',
+      );
+    }
     throw new Error(payload?.message || `Request gagal (${response.status}).`);
   }
   return payload;
@@ -100,6 +136,12 @@ function applyMode() {
 }
 
 async function login() {
+  const base = normalizeBase($('baseUrl').value);
+  if (base) {
+    $('baseUrl').value = base;
+    state.base = base;
+    setConfig();
+  }
   $('loginMessage').textContent = 'Memeriksa...';
   try {
     const result = await api('/login', {
@@ -126,6 +168,21 @@ async function login() {
   } catch (error) {
     $('loginMessage').textContent = error.message;
   }
+}
+
+function fillDemoLogin() {
+  $('modeSelect').value = 'api';
+  state.mode = 'api';
+  if (!normalizeBase($('baseUrl').value)) {
+    $('baseUrl').value = defaultBase();
+  }
+  state.base = normalizeBase($('baseUrl').value);
+  $('baseUrl').value = state.base;
+  setConfig();
+  $('adminIdentifier').value = 'admin.demo@gadaikan.test';
+  $('adminPassword').value = 'demo1234';
+  applyMode();
+  login();
 }
 
 function logout() {
@@ -230,6 +287,13 @@ function statusLabel(status) {
 
 async function loadAll() {
   applyMode();
+  if (state.mode !== 'demo' && !state.token) {
+    $('stats').innerHTML = '';
+    $('applicationsBody').innerHTML = '';
+    $('listMeta').textContent = 'Masuk sebagai admin untuk memuat data.';
+    $('pageLabel').textContent = 'Halaman 1';
+    return;
+  }
   await Promise.all([loadDashboard(), loadApplications()]);
 }
 
@@ -460,9 +524,15 @@ async function performAssessment() {
 }
 
 function bindEvents() {
-  $('baseUrl').addEventListener('change', () => { setConfig(); state.base = $('baseUrl').value.replace(/\/+$/, ''); loadAll(); });
+  $('baseUrl').addEventListener('change', () => {
+    $('baseUrl').value = normalizeBase($('baseUrl').value);
+    setConfig();
+    state.base = $('baseUrl').value;
+    loadAll();
+  });
   $('modeSelect').addEventListener('change', () => { setConfig(); state.mode = $('modeSelect').value; state.page = 1; loadAll(); });
   $('loginBtn').addEventListener('click', login);
+  $('demoLoginBtn').addEventListener('click', fillDemoLogin);
   $('logoutBtn').addEventListener('click', logout);
   $('refreshBtn').addEventListener('click', loadAll);
   $('searchInput').addEventListener('input', () => { state.page = 1; loadApplications(); });
