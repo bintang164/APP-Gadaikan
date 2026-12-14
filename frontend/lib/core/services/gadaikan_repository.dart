@@ -50,6 +50,7 @@ abstract class GadaikanRepository {
   });
   Future<PawnTransaction> acceptOffer(String applicationId);
   Future<PawnApplication> declineOffer(String applicationId);
+  Future<PawnApplication> cancelApplication(String applicationId);
 
   Future<List<PawnTransaction>> getTransactions();
   Future<PawnTransaction> getTransactionDetail(String id);
@@ -648,6 +649,34 @@ class MockGadaikanRepository implements GadaikanRepository {
           status: ApplicationStatus.offerDeclined,
           title: 'Penawaran Ditolak',
           note: 'Nasabah menolak penawaran taksiran.',
+          timestamp: now,
+        ),
+      ],
+    );
+    _applications[index] = updated;
+    return updated;
+  }
+
+  @override
+  Future<PawnApplication> cancelApplication(String applicationId) async {
+    await Future<void>.delayed(const Duration(milliseconds: 400));
+    final index = _applications.indexWhere((a) => a.id == applicationId);
+    if (index == -1) throw Exception('Pengajuan tidak ditemukan.');
+    final current = _applications[index];
+    if (!current.status.isCancellable) {
+      throw Exception('Pengajuan tidak dapat dibatalkan pada status ini.');
+    }
+    final now = DateTime.now();
+    final updated = current.copyWith(
+      status: ApplicationStatus.cancelled,
+      adminNote: 'Pengajuan dibatalkan oleh nasabah.',
+      updatedAt: now,
+      statusHistory: [
+        ...current.statusHistory,
+        ApplicationStatusHistory(
+          status: ApplicationStatus.cancelled,
+          title: 'Pengajuan Dibatalkan',
+          note: 'Nasabah membatalkan pengajuan.',
           timestamp: now,
         ),
       ],

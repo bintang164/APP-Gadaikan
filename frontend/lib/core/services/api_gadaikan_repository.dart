@@ -338,6 +338,24 @@ class ApiGadaikanRepository extends MockGadaikanRepository {
   }
 
   @override
+  Future<PawnApplication> cancelApplication(String applicationId) async {
+    try {
+      final Response<dynamic> response = await _apiClient.dio.post<dynamic>(
+        '$applicationsPath/$applicationId/cancel',
+        options: Options(headers: await _headers()),
+      );
+      final Map<String, dynamic> body = ApiClient.extractMap(response.data);
+      final Object? json = body['application'] ?? body;
+      if (json is! Map) {
+        throw Exception('Server tidak mengembalikan detail pengajuan.');
+      }
+      return PawnApplication.fromApiJson(Map<String, dynamic>.from(json));
+    } on DioException catch (error) {
+      throw Exception(ApiErrorMapper.messageFor(error));
+    }
+  }
+
+  @override
   Future<PawnTransaction> recordDemoPayment({
     required String transactionId,
     required double amount,

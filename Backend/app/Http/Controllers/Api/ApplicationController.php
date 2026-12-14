@@ -175,6 +175,38 @@ class ApplicationController extends Controller
         return new ApplicationResource($application->load(['category', 'assessment', 'statusHistory']));
     }
 
+    public function cancel(Request $request, int $id): JsonResponse
+    {
+        $user = $request->user();
+        $application = PawnApplication::where('user_id', $user->id)->findOrFail($id);
+
+        $cancellable = [
+            ApplicationStatus::Submitted,
+            ApplicationStatus::UnderReview,
+            ApplicationStatus::RevisionRequired,
+        ];
+
+        if (! in_array($application->status, $cancellable, true)) {
+            abort(422, 'Pengajuan tidak dapat dibatalkan pada status ini.');
+        }
+
+        $validated = $request->validate([
+            'reason' => ['sometimes', 'nullable', 'string', 'max:500'],
+        ]);
+
+        $reason = trim((string) ($validated['reason'] ?? ''));
+
+        $application = $this->transitions->cancel(
+            $application,
+            $user,
+            $reason !== '' ? $reason : null,
+        );
+
+        return (new ApplicationResource(
+            $application->load(['category', 'assessment', 'statusHistory', 'documents']),
+        ))->response()->setStatusCode(200);
+    }
+
     private function generateCode(string $prefix): string
     {
         $last = DB::table('pawn_applications')->count() + 1;

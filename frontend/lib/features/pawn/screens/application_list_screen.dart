@@ -8,6 +8,7 @@ import '../../../core/utils/formatters.dart';
 import '../../../core/widgets/app_buttons.dart';
 import '../../../core/widgets/state_views.dart';
 import '../../../core/widgets/transaction_list_tile.dart';
+import '../widgets/cancel_application_dialog.dart';
 import 'application_detail_screen.dart';
 import 'category_selection_screen.dart';
 
@@ -29,6 +30,7 @@ class _ApplicationListScreenState extends State<ApplicationListScreen> {
   ];
 
   bool _initialized = false;
+  final Set<String> _cancellingApplicationIds = <String>{};
 
   @override
   void didChangeDependencies() {
@@ -55,6 +57,38 @@ class _ApplicationListScreenState extends State<ApplicationListScreen> {
         builder: (_) => ApplicationDetailScreen(applicationId: application.id),
       ),
     );
+  }
+
+  Future<void> _cancelApplication(PawnApplication application) async {
+    if (_cancellingApplicationIds.contains(application.id)) return;
+
+    final bool confirmed =
+        await showCancelApplicationDialog(context, application);
+    if (!confirmed || !mounted) return;
+
+    setState(() => _cancellingApplicationIds.add(application.id));
+    try {
+      await AppStateScope.of(context).cancelApplication(application.id);
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text('Pengajuan ${application.code} dibatalkan.'),
+        ),
+      );
+    } catch (error) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(
+            error.toString().replaceFirst('Exception: ', ''),
+          ),
+        ),
+      );
+    } finally {
+      if (mounted) {
+        setState(() => _cancellingApplicationIds.remove(application.id));
+      }
+    }
   }
 
   @override
@@ -184,6 +218,11 @@ class _ApplicationListScreenState extends State<ApplicationListScreen> {
                                           )
                                         : null,
                                     onTap: () => _openDetail(app),
+                                    onCancel: app.status.isCancellable
+                                        ? () => _cancelApplication(app)
+                                        : null,
+                                    isCancelling: _cancellingApplicationIds
+                                        .contains(app.id),
                                   );
                                 },
                               ),

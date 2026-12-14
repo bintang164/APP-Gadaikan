@@ -20,8 +20,8 @@ class StatusTransitionService
     /** @var array<string, array<int, string>> */
     private const ALLOWED = [
         'submitted' => ['under_review', 'revision_required', 'rejected', 'cancelled'],
-        'under_review' => ['revision_required', 'approved', 'rejected'],
-        'revision_required' => ['under_review', 'submitted'],
+        'under_review' => ['revision_required', 'approved', 'rejected', 'cancelled'],
+        'revision_required' => ['under_review', 'submitted', 'cancelled'],
         'approved' => ['offer_accepted', 'offer_declined', 'cancelled'],
         'rejected' => [],
         'offer_accepted' => [],
@@ -108,6 +108,17 @@ class StatusTransitionService
             $actor,
             'Nasabah menolak penawaran.',
             ['event' => 'offer_declined'],
+        );
+    }
+
+    public function cancel(PawnApplication $application, User $actor, ?string $reason = null): PawnApplication
+    {
+        return $this->transition(
+            $application,
+            ApplicationStatus::Cancelled,
+            $actor,
+            $reason ?? 'Pengajuan dibatalkan oleh nasabah.',
+            ['event' => 'application_cancelled'],
         );
     }
 

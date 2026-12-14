@@ -68,6 +68,7 @@ td { padding: 12px 8px; border-bottom: 1px solid var(--border); }
 .badge.rejected { background: #fcecee; color: var(--danger); }
 .badge.approved, .badge.offer_accepted { background: #e7f5ef; color: var(--success); }
 .badge.revision_required, .badge.under_review { background: #fcf3e3; color: var(--warning); }
+.badge.cancelled, .badge.offer_declined { background: #eef0f3; color: var(--muted); }
 .pagination { justify-content: center; }
 [hidden] { display: none !important; }
 .overlay { position: fixed; inset: 0; background: rgba(16,43,76,.55); display: flex; align-items: flex-start; justify-content: center; padding: 24px; overflow-y: auto; z-index: 10; }

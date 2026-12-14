@@ -135,6 +135,13 @@ enum ApplicationStatus {
       this == ApplicationStatus.underReview ||
       this == ApplicationStatus.revisionRequired ||
       this == ApplicationStatus.approved;
+
+  /// Nasabah masih boleh membatalkan pengajuan selama belum ada keputusan
+  /// penawaran. Status ini harus sama dengan aturan di backend.
+  bool get isCancellable =>
+      this == ApplicationStatus.submitted ||
+      this == ApplicationStatus.underReview ||
+      this == ApplicationStatus.revisionRequired;
 }
 
 enum TransactionStatus {

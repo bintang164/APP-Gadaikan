@@ -389,6 +389,39 @@ class AppState extends ChangeNotifier {
     notifyListeners();
   }
 
+  /// Membatalkan pengajuan milik nasabah (sebelum ada keputusan penawaran).
+  Future<PawnApplication> cancelApplication(String applicationId) async {
+    final PawnApplication updated =
+        await _repository.cancelApplication(applicationId);
+
+    final int index =
+        _applications.indexWhere((PawnApplication app) => app.id == applicationId);
+    if (index == -1) {
+      _applications = <PawnApplication>[updated, ..._applications];
+    } else {
+      final List<PawnApplication> next =
+          List<PawnApplication>.from(_applications);
+      next[index] = updated;
+      _applications = next;
+    }
+
+    final PagedApplications? page = _applicationPage;
+    if (page != null) {
+      _applicationPage = PagedApplications(
+        items: page.items
+            .map((PawnApplication app) => app.id == applicationId ? updated : app)
+            .toList(growable: false),
+        page: page.page,
+        perPage: page.perPage,
+        total: page.total,
+        isDemo: page.isDemo,
+      );
+    }
+
+    notifyListeners();
+    return updated;
+  }
+
   Future<PawnTransaction> recordDemoPayment({
     required String transactionId,
     required double amount,

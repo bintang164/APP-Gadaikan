@@ -11,6 +11,7 @@ import '../../../core/widgets/application_timeline.dart';
 import '../../../core/widgets/state_views.dart';
 import '../../../core/widgets/status_badge.dart';
 import '../../transactions/screens/transaction_detail_screen.dart';
+import '../widgets/cancel_application_dialog.dart';
 import 'pawn_submission_flow_screen.dart';
 
 class ApplicationDetailScreen extends StatefulWidget {
@@ -125,6 +126,29 @@ class _ApplicationDetailScreenState extends State<ApplicationDetailScreen> {
     }
   }
 
+  Future<void> _cancelApplication(PawnApplication app) async {
+    final bool confirmed = await showCancelApplicationDialog(context, app);
+    if (!confirmed || !mounted) return;
+
+    setState(() => _isProcessing = true);
+    try {
+      await AppStateScope.of(context).cancelApplication(app.id);
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('Pengajuan ${app.code} dibatalkan.')),
+      );
+    } catch (error) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(error.toString().replaceFirst('Exception: ', '')),
+        ),
+      );
+    } finally {
+      if (mounted) setState(() => _isProcessing = false);
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final appState = AppStateScope.of(context);
@@ -143,7 +167,8 @@ class _ApplicationDetailScreenState extends State<ApplicationDetailScreen> {
 
     final timelineSteps = app.statusHistory.map((item) {
       final isError = item.status == ApplicationStatus.rejected ||
-          item.status == ApplicationStatus.offerDeclined;
+          item.status == ApplicationStatus.offerDeclined ||
+          item.status == ApplicationStatus.cancelled;
       final isCurrent = item.status == app.status;
       return TimelineStepItem(
         title: item.title,
@@ -241,6 +266,18 @@ class _ApplicationDetailScreenState extends State<ApplicationDetailScreen> {
                       ),
                     );
                   },
+                ),
+              ],
+              if (app.status.isCancellable) ...[
+                const SizedBox(height: AppSpacing.md),
+                SecondaryButton(
+                  label: 'Batalkan Pengajuan',
+                  icon: Icons.cancel_outlined,
+                  foregroundColor: AppColors.danger,
+                  borderColor: AppColors.danger,
+                  isLoading: _isProcessing,
+                  onPressed:
+                      _isProcessing ? null : () => _cancelApplication(app),
                 ),
               ],
               if (app.assessment != null) ...[
@@ -411,6 +448,14 @@ class _ApplicationDetailScreenState extends State<ApplicationDetailScreen> {
         background = AppColors.dangerSoft;
         border = AppColors.danger;
         icon = Icons.info_outline_rounded;
+      case ApplicationStatus.cancelled:
+        title = 'Pengajuan Dibatalkan';
+        message = 'Pengajuan ini telah dibatalkan oleh nasabah dan tidak '
+            'akan diproses lebih lanjut. Bila ingin mengajukan lagi, silakan '
+            'buat pengajuan baru.';
+        background = AppColors.dangerSoft;
+        border = AppColors.danger;
+        icon = Icons.cancel_outlined;
       case ApplicationStatus.underReview:
       case ApplicationStatus.submitted:
         title = 'Sedang Diproses';

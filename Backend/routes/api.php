@@ -32,6 +32,7 @@ Route::middleware('auth:sanctum')->group(function (): void {
     Route::get('/pawn-applications/{application}/status-history', [ApplicationController::class, 'statusHistory']);
     Route::post('/pawn-applications/{application}/accept-offer', [ApplicationController::class, 'acceptOffer']);
     Route::post('/pawn-applications/{application}/decline-offer', [ApplicationController::class, 'declineOffer']);
+    Route::post('/pawn-applications/{application}/cancel', [ApplicationController::class, 'cancel']);
 
     Route::get('/transactions', [TransactionController::class, 'index']);
     Route::get('/transactions/{transaction}', [TransactionController::class, 'show']);

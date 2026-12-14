@@ -19,6 +19,8 @@ class TransactionListTile extends StatelessWidget {
     required this.onTap,
     this.amountLabel,
     this.subtitle,
+    this.onCancel,
+    this.isCancelling = false,
   });
 
   final String code;
@@ -31,6 +33,10 @@ class TransactionListTile extends StatelessWidget {
   final VoidCallback onTap;
   final String? amountLabel;
   final String? subtitle;
+
+  /// Bila diisi, tombol "Batalkan Pengajuan" tampil di bagian bawah kartu.
+  final VoidCallback? onCancel;
+  final bool isCancelling;
 
   @override
   Widget build(BuildContext context) {
@@ -125,6 +131,49 @@ class TransactionListTile extends StatelessWidget {
               ],
             ],
           ),
+          if (onCancel != null) ...[
+            const SizedBox(height: AppSpacing.sm),
+            const Divider(height: 1),
+            Align(
+              alignment: Alignment.centerRight,
+              child: TextButton(
+                onPressed: isCancelling ? null : onCancel,
+                style: TextButton.styleFrom(
+                  foregroundColor: AppColors.danger,
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: AppSpacing.sm,
+                    vertical: 4,
+                  ),
+                  minimumSize: const Size(44, 36),
+                ),
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    if (isCancelling)
+                      const SizedBox(
+                        width: 16,
+                        height: 16,
+                        child: CircularProgressIndicator(strokeWidth: 2),
+                      )
+                    else
+                      const Icon(Icons.cancel_outlined, size: 18),
+                    const SizedBox(width: AppSpacing.sm),
+                    Flexible(
+                      child: Text(
+                        isCancelling
+                            ? 'Membatalkan...'
+                            : 'Batalkan Pengajuan',
+                        style: AppTextStyles.captionBold
+                            .copyWith(color: AppColors.danger),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ],
         ],
       ),
     );
