@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -152,6 +152,36 @@ void main() {
       tester.widget<TextFormField>(field('Model / Tipe *')).controller?.text,
       'Galaxy S24',
     );
+  });
+
+  testWidgets(
+      'kelengkapan tetap bisa dipilih meski draf lama tanpa daftar aksesori',
+      (WidgetTester tester) async {
+    SharedPreferences.setMockInitialValues(<String, Object>{
+      'pawn_draft_v1':
+          '{"categoryId":"elektronik","data":{"deviceTypeChoice":"Smartphone",'
+              '"deviceType":"Smartphone","brand":"Samsung",'
+              '"model":"Galaxy S24"}}',
+    });
+
+    final AppState state = buildState();
+    await pumpWith(
+      tester,
+      state,
+      const PawnSubmissionFlowScreen(initialCategory: PawnCategory.elektronik),
+    );
+
+    await tapText(tester, 'Lanjutkan');
+    await tester.pump(const Duration(milliseconds: 800));
+    expect(find.text('Langkah 2 dari 4 • Kondisi & Kelengkapan'), findsOneWidget);
+
+    // Sebelum diperbaiki, ini melempar "Unsupported operation: add"
+    // karena daftar aksesori dari draf lama bersifat immutable.
+    await tapText(tester, 'Unit');
+    await tester.pump(const Duration(milliseconds: 800));
+
+    final PawnDraft? draft = await PawnDraftStore().read();
+    expect(draft?.list('accessories'), contains('Unit'));
   });
 
   testWidgets('perkiraan nilai tidak dihitung otomatis', (WidgetTester tester) async {

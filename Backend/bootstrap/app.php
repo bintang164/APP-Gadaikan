@@ -14,6 +14,11 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->alias([
             'admin' => \App\Http\Middleware\EnsureAdminRole::class,
         ]);
+
+        // Aplikasi ini API-only (tidak ada route web/login). Jangan
+        // me-redirect tamu ke route yang tidak ada; biarkan middleware
+        // autentikasi melempar 401 JSON.
+        $middleware->redirectGuestsTo(fn () => null);
     })
     ->withExceptions(function (Exceptions $exceptions): void {
         // Endpoint API selalu mengembalikan JSON, termasuk untuk error

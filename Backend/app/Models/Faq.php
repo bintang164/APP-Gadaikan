@@ -6,7 +6,7 @@ use Illuminate\Database\Eloquent\Model;
 
 class Faq extends Model
 {
-    protected $fillable = ['question', 'answer', 'is_demo'];
+    protected $fillable = ['question', 'answer', 'category', 'is_demo'];
 
     protected function casts(): array
     {

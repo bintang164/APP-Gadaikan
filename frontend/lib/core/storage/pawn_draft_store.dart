@@ -22,7 +22,9 @@ class PawnDraft {
       return raw.map((Object? item) => '$item').toList();
     }
     if (raw is String && raw.isNotEmpty) return raw.split(',');
-    return const <String>[];
+    // Selalu kembalikan list yang bisa diubah: pemanggil (mis. chip
+    // kelengkapan) menambah/menghapus isi list ini secara langsung.
+    return <String>[];
   }
 
   PawnDraft copyWith({

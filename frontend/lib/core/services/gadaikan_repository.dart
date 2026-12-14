@@ -789,11 +789,11 @@ class MockGadaikanRepository implements GadaikanRepository {
     return const [
       OutletInfo(
         id: 'out-1',
-        name: 'Gadaikan Cabang Sudirman (Demo)',
-        address: 'Jl. Jend. Sudirman Kav. 45, Setiabudi',
-        city: 'Jakarta Selatan',
+        name: 'Gadaikan Cabang Jambi (Demo)',
+        address: 'Jl. H. Adam Malik No. 88, Kota Jambi',
+        city: 'Jambi',
         hours: 'Senin - Sabtu, 08.30 - 16.30 WIB',
-        phone: '(021) 555-0101',
+        phone: '08117456322',
         isDemo: true,
       ),
       OutletInfo(
@@ -821,6 +821,17 @@ class MockGadaikanRepository implements GadaikanRepository {
   Future<List<PromoInfo>> getPromotions() async {
     await Future<void>.delayed(const Duration(milliseconds: 250));
     return const [
+      PromoInfo(
+        id: 'promo-des-2026',
+        title: 'Promo Desember: Hadiah Emas 10 Gram',
+        period: '1 - 31 Desember 2026',
+        summary:
+            'Ajukan gadai di Gadaikan Cabang Jambi selama Desember 2026 dan dapatkan hadiah emas 10 gram untuk pengajuan terpilih.',
+        terms:
+            'Berlaku 1 - 31 Desember 2026. Minimal nilai pinjaman Rp5.000.000 dan pengajuan disetujui. Hadiah diberikan setelah akad selesai.',
+        badgeText: 'Promo Desember',
+        isDemo: true,
+      ),
       PromoInfo(
         id: 'promo-1',
         title: 'Potongan Biaya Jasa Awal 15%',
@@ -870,27 +881,73 @@ class MockGadaikanRepository implements GadaikanRepository {
   Future<List<FaqItem>> getFaqs() async {
     return const [
       FaqItem(
-        question: 'Apa saja barang yang bisa digadaikan di Gadaikan?',
+        category: 'Umum',
+        question: 'Apakah data di aplikasi ini nyata?',
         answer:
-            'Saat ini Gadaikan mendukung tiga kategori utama: Elektronik (smartphone, laptop, kamera), Emas (perhiasan/logam mulia), dan BPKB Kendaraan (motor/mobil).',
+            'Data yang ditampilkan merupakan data simulasi untuk keperluan pengujian dan pengembangan aplikasi. Tidak terdapat transaksi gadai atau pembayaran uang sungguhan.',
         isDemo: true,
       ),
       FaqItem(
-        question: 'Apakah nilai di Simulasi Gadai sudah pasti disetujui?',
+        category: 'Umum',
+        question: 'Apa itu aplikasi Gadaikan?',
         answer:
-            'Belum. Fitur Simulasi Gadai hanya memberikan perkiraan awal berdasarkan parameter demo. Nilai taksiran dan plafon final ditetapkan setelah pemeriksaan fisik dan dokumen.',
+            'Gadaikan merupakan platform digital yang dirancang untuk memudahkan pengguna dalam melakukan pengajuan gadai barang secara online melalui perangkat mobile.',
         isDemo: true,
       ),
       FaqItem(
-        question: 'Apakah data BPKB dan dokumen saya aman?',
+        category: 'Pengajuan Gadai',
+        question: 'Barang apa saja yang bisa digadaikan?',
         answer:
-            'Dokumen sensitif seperti BPKB hanya digunakan untuk proses verifikasi dan tidak ditampilkan secara publik.',
+            'Gadaikan menyediakan kategori pengajuan untuk barang elektronik, emas, dan BPKB kendaraan.',
         isDemo: true,
       ),
       FaqItem(
-        question: 'Apakah pembayaran di versi ini memotong saldo asli?',
+        category: 'Pengajuan Gadai',
+        question: 'Bagaimana cara mengajukan gadai?',
         answer:
-            'Tidak. Seluruh proses pembayaran pada tahap prototipe ini merupakan catatan simulasi demo tanpa transaksi uang sungguhan.',
+            'Pilih kategori barang, lengkapi informasi barang, unggah foto atau dokumen yang diperlukan, kemudian kirim pengajuan melalui aplikasi.',
+        isDemo: true,
+      ),
+      FaqItem(
+        category: 'Pengajuan Gadai',
+        question: 'Apakah pengajuan gadai bisa dilakukan secara online?',
+        answer:
+            'Pengguna dapat mengisi dan mengirimkan data pengajuan melalui aplikasi tanpa harus mengisi formulir secara manual.',
+        isDemo: true,
+      ),
+      FaqItem(
+        category: 'Status Pengajuan',
+        question: 'Bagaimana cara mengetahui status pengajuan?',
+        answer:
+            'Pengguna dapat memantau perkembangan pengajuan melalui menu Pengajuan.',
+        isDemo: true,
+      ),
+      FaqItem(
+        category: 'Status Pengajuan',
+        question: 'Apa yang terjadi jika pengajuan ditolak?',
+        answer:
+            'Status pengajuan akan menampilkan hasil pemeriksaan. Pengguna dapat melihat kembali informasi pengajuannya.',
+        isDemo: true,
+      ),
+      FaqItem(
+        category: 'Akun dan Profil',
+        question: 'Bagaimana cara mengubah data profil?',
+        answer:
+            'Buka menu Profil, pilih Ubah Data Profil, kemudian sesuaikan informasi yang ingin diperbarui.',
+        isDemo: true,
+      ),
+      FaqItem(
+        category: 'Akun dan Profil',
+        question: 'Apakah saya bisa mengganti nomor telepon?',
+        answer:
+            'Pengguna dapat memperbarui informasi profil melalui menu pengaturan profil apabila fitur tersebut tersedia.',
+        isDemo: true,
+      ),
+      FaqItem(
+        category: 'Keamanan dan Privasi',
+        question: 'Apakah data pribadi saya aman?',
+        answer:
+            'Aplikasi Gadaikan dirancang dengan memperhatikan keamanan informasi pengguna. Namun, pada versi prototipe ini, fitur keamanan dan pengelolaan data masih dalam tahap pengembangan.',
         isDemo: true,
       ),
     ];

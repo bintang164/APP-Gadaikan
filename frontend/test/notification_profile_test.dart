@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -92,8 +92,9 @@ void main() {
       expect(items.every((item) => item.isRead), isTrue);
     });
 
-    testWidgets('daftar notifikasi menampilkan label, urutan, dan aksi baca',
-        (WidgetTester tester) async {
+    testWidgets('daftar notifikasi menampilkan label, urutan, dan aksi baca', (
+      WidgetTester tester,
+    ) async {
       final AppState state = _buildState();
       await _pump(tester, state, const NotificationsScreen());
 
@@ -114,8 +115,9 @@ void main() {
   });
 
   group('Profil & FAQ', () {
-    testWidgets('profil menampilkan data, menu, dan konfirmasi logout',
-        (WidgetTester tester) async {
+    testWidgets('profil menampilkan data, menu, dan konfirmasi logout', (
+      WidgetTester tester,
+    ) async {
       final AppState state = _buildProfileState();
       await _pump(
         tester,
@@ -152,8 +154,9 @@ void main() {
       expect(find.text('Halaman Masuk'), findsOneWidget);
     });
 
-    testWidgets('edit profil tersimpan dan tervalidasi',
-        (WidgetTester tester) async {
+    testWidgets('edit profil tersimpan dan tervalidasi', (
+      WidgetTester tester,
+    ) async {
       final AppState state = _buildProfileState();
       await _pump(tester, state, const ProfileScreen());
 
@@ -161,7 +164,10 @@ void main() {
       await tester.pump(const Duration(milliseconds: 300));
       expect(find.text('Ubah Profil'), findsOneWidget);
 
-      final Finder nameField = find.widgetWithText(TextFormField, 'Nama Lengkap');
+      final Finder nameField = find.widgetWithText(
+        TextFormField,
+        'Nama Lengkap',
+      );
       await tester.enterText(nameField, 'Nama Baru Demo');
       await tester.pump(const Duration(milliseconds: 200));
       await tester.tap(find.text('Simpan Perubahan'));
@@ -170,8 +176,9 @@ void main() {
       expect(state.user?.name, 'Nama Baru Demo');
     });
 
-    testWidgets('FAQ menampilkan penanda konten demo dan jawaban',
-        (WidgetTester tester) async {
+    testWidgets('FAQ menampilkan penanda konten demo dan jawaban', (
+      WidgetTester tester,
+    ) async {
       final AppState state = _buildState();
       await _pump(tester, state, const FaqScreen());
 
@@ -179,15 +186,38 @@ void main() {
         find.text('Konten demo — bukan informasi layanan resmi.'),
         findsOneWidget,
       );
-      final Finder firstFaq = find.text(
-        'Apa saja barang yang bisa digadaikan di Gadaikan?',
-      );
+      final Finder firstFaq = find.text('Apakah data di aplikasi ini nyata?');
       await tester.ensureVisible(firstFaq);
       await tester.pump(const Duration(milliseconds: 150));
       await tester.tap(firstFaq);
       await tester.pump(const Duration(milliseconds: 300));
 
       expect(find.text('Jawaban demo'), findsWidgets);
+    });
+    testWidgets('FAQ mendukung pencarian dan empty state', (
+      WidgetTester tester,
+    ) async {
+      final AppState state = _buildState();
+      await _pump(tester, state, const FaqScreen());
+
+      final Finder search = find.byType(TextField);
+      expect(search, findsOneWidget);
+
+      await tester.enterText(search, 'BPKB');
+      await tester.pump(const Duration(milliseconds: 300));
+      expect(
+        find.text('Barang apa saja yang bisa digadaikan?'),
+        findsOneWidget,
+      );
+      expect(find.text('Apa itu aplikasi Gadaikan?'), findsNothing);
+
+      await tester.enterText(search, 'tidakadahasil');
+      await tester.pump(const Duration(milliseconds: 300));
+      expect(find.text('Pertanyaan tidak ditemukan'), findsOneWidget);
+
+      await tester.tap(find.text('Reset Pencarian'));
+      await tester.pump(const Duration(milliseconds: 300));
+      expect(find.text('Apakah data di aplikasi ini nyata?'), findsOneWidget);
     });
   });
 }

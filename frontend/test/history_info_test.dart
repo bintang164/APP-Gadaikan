@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -39,29 +39,39 @@ void main() {
       expect(all.isDemo, isTrue);
       expect(all.items.length, 4); // 3 pengajuan + 1 transaksi
 
-      final PagedHistory applications =
-          await repository.getHistoryPage(filter: 'applications');
+      final PagedHistory applications = await repository.getHistoryPage(
+        filter: 'applications',
+      );
       expect(applications.items.length, 3);
       expect(
-        applications.items.every((item) => item.kind == HistoryKind.application),
+        applications.items.every(
+          (item) => item.kind == HistoryKind.application,
+        ),
         isTrue,
       );
 
-      final PagedHistory active = await repository.getHistoryPage(filter: 'active');
+      final PagedHistory active = await repository.getHistoryPage(
+        filter: 'active',
+      );
       expect(active.items.length, 1);
       expect(active.items.first.code, 'TRX-2026-0001');
 
-      final PagedHistory paid = await repository.getHistoryPage(filter: 'paid_off');
+      final PagedHistory paid = await repository.getHistoryPage(
+        filter: 'paid_off',
+      );
       expect(paid.items, isEmpty);
 
-      final PagedHistory pageTwo =
-          await repository.getHistoryPage(page: 2, perPage: 2);
+      final PagedHistory pageTwo = await repository.getHistoryPage(
+        page: 2,
+        perPage: 2,
+      );
       expect(pageTwo.items.length, 2);
       expect(pageTwo.hasMore, isFalse);
     });
 
-    testWidgets('layar riwayat menampilkan filter dan data akun',
-        (WidgetTester tester) async {
+    testWidgets('layar riwayat menampilkan filter dan data akun', (
+      WidgetTester tester,
+    ) async {
       await pumpScreen(
         tester,
         const HistoryScreen(onStartNewApplication: _noop),
@@ -77,7 +87,9 @@ void main() {
         expect(find.widgetWithText(ChoiceChip, label), findsOneWidget);
       }
       expect(
-        find.text('Mode demo: riwayat ini berasal dari data lokal, bukan server.'),
+        find.text(
+          'Mode demo: riwayat ini berasal dari data lokal, bukan server.',
+        ),
         findsOneWidget,
       );
       expect(find.text('GDK-2026-0001'), findsOneWidget);
@@ -120,19 +132,21 @@ void main() {
       expect(promo.badgeText, 'Informasi');
     });
 
-    testWidgets('outlet menampilkan data berlabel demo tanpa tombol peta',
-        (WidgetTester tester) async {
+    testWidgets('outlet menampilkan data berlabel demo tanpa tombol peta', (
+      WidgetTester tester,
+    ) async {
       await pumpScreen(tester, const OutletsScreen());
 
       expect(find.text('Daftar Outlet'), findsOneWidget);
-      expect(find.text('Gadaikan Cabang Sudirman (Demo)'), findsOneWidget);
+      expect(find.text('Gadaikan Cabang Jambi (Demo)'), findsOneWidget);
       expect(find.text('DEMO'), findsWidgets);
       expect(find.text('Peta belum tersedia pada versi ini.'), findsWidgets);
       expect(find.byIcon(Icons.map_outlined), findsNothing);
     });
 
-    testWidgets('promo menampilkan banner dan membuka detail',
-        (WidgetTester tester) async {
+    testWidgets('promo menampilkan banner dan membuka detail', (
+      WidgetTester tester,
+    ) async {
       await pumpScreen(tester, const PromosScreen());
 
       expect(find.text('Informasi & Promo'), findsOneWidget);

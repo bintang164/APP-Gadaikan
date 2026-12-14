@@ -1,3 +1,5 @@
+import 'dart:typed_data';
+
 import 'package:dio/dio.dart';
 
 import '../config/app_config.dart';
@@ -12,12 +14,17 @@ class PickedDocument {
     required this.name,
     required this.sizeBytes,
     this.mimeType,
+    this.bytes,
   });
 
   final String path;
   final String name;
   final int sizeBytes;
   final String? mimeType;
+
+  /// Isi berkas di memori. Wajib di platform web karena `dart:io`
+  /// (dipakai `MultipartFile.fromFile`) tidak tersedia di browser.
+  final Uint8List? bytes;
 
   String get extension {
     final int dot = name.lastIndexOf('.');
@@ -150,11 +157,15 @@ class ApiDocumentUploadService implements DocumentUploadService {
         );
       }
 
+      // Di web, berkas hanya tersedia sebagai bytes (blob URL tidak bisa
+      // dibaca oleh MultipartFile.fromFile). Gunakan bytes bila ada agar
+      // jalur unggah sama untuk web, Android, iOS, dan desktop.
+      final MultipartFile multipartFile = file.bytes != null
+          ? MultipartFile.fromBytes(file.bytes!, filename: file.name)
+          : await MultipartFile.fromFile(file.path, filename: file.name);
+
       final FormData form = FormData.fromMap(<String, dynamic>{
-        'file': await MultipartFile.fromFile(
-          file.path,
-          filename: file.name,
-        ),
+        'file': multipartFile,
         'label': label,
         'is_sensitive': isSensitive ? '1' : '0',
       });

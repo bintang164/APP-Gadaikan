@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import '../../../core/state/app_state.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_spacing.dart';
@@ -270,7 +270,12 @@ class ProfileScreen extends StatelessWidget {
                     onTap: () => _showPolicyDialog(
                       context,
                       'Kebijakan Privasi',
-                      'Gadaikan menjaga kerahasiaan data pribadi dan dokumen sensitif seperti foto BPKB. Dokumen hanya digunakan untuk verifikasi pengajuan dan tidak ditampilkan secara publik. Prototipe ini menggunakan data dummy untuk keperluan demo.',
+                      'KEBIJAKAN PRIVASI\n\n'
+                      'Gadaikan berkomitmen untuk melindungi kerahasiaan dan keamanan data pribadi pengguna. Informasi yang dikumpulkan, termasuk nama, nomor telepon, alamat email, serta dokumen pendukung seperti foto BPKB, digunakan hanya untuk keperluan administrasi, verifikasi identitas, dan pemrosesan pengajuan layanan.\n\n'
+                      'Data pribadi pengguna tidak akan ditampilkan kepada publik atau dibagikan kepada pihak ketiga tanpa persetujuan pengguna, kecuali diwajibkan oleh peraturan perundang-undangan.\n\n'
+                      'Gadaikan menerapkan langkah-langkah perlindungan untuk mencegah akses, penggunaan, perubahan, maupun penyebaran data tanpa izin.\n\n'
+                      'Pada tahap prototipe atau demonstrasi, aplikasi menggunakan data dummy dan bukan untuk pemrosesan pengajuan pembiayaan secara nyata.\n\n'
+                      'Dengan menggunakan aplikasi Gadaikan, pengguna dianggap telah membaca dan memahami kebijakan privasi ini.',
                     ),
                   ),
                   const Divider(),
@@ -280,7 +285,12 @@ class ProfileScreen extends StatelessWidget {
                     onTap: () => _showPolicyDialog(
                       context,
                       'Syarat & Ketentuan',
-                      'Seluruh perhitungan simulasi, penaksiran, dan pembayaran dalam prototipe frontend ini bersifat simulasi akademik dan bukan penawaran kredit atau transaksi keuangan resmi.',
+                      'Syarat & Ketentuan\n\n'
+                      'Dengan menggunakan aplikasi Gadaikan, pengguna dianggap telah membaca dan menyetujui seluruh syarat dan ketentuan yang berlaku.\n\n'
+                      'Aplikasi Gadaikan merupakan prototipe layanan simulasi gadai yang dikembangkan untuk keperluan akademik dan demonstrasi sistem. Seluruh fitur pengajuan, penaksiran nilai barang, perhitungan biaya, serta informasi pembayaran hanya bersifat simulasi dan tidak menimbulkan hubungan hukum atau kewajiban transaksi keuangan secara nyata.\n\n'
+                      'Pengguna bertanggung jawab atas keakuratan informasi yang dimasukkan serta wajib menggunakan aplikasi secara wajar dan sesuai dengan tujuan pengembangannya.\n\n'
+                      'Gadaikan berhak melakukan perubahan, pembaruan, maupun pengembangan fitur aplikasi sesuai dengan kebutuhan pengembangan sistem.\n\n'
+                      'Dengan melanjutkan penggunaan aplikasi, pengguna menyetujui ketentuan tersebut.',
                     ),
                   ),
                   const Divider(),
@@ -290,10 +300,10 @@ class ProfileScreen extends StatelessWidget {
                     onTap: () => _showPolicyDialog(
                       context,
                       'Tentang Gadaikan',
-                      'Gadaikan adalah prototipe akademik pengajuan gadai digital '
-                      'untuk elektronik, emas, dan BPKB. Aplikasi ini tidak '
-                      'terhubung ke lembaga gadai atau layanan pembayaran resmi '
-                      'tanpa integrasi yang sah.',
+                      'Tentang Gadaikan\n\n'
+                      'Gadaikan merupakan platform digital yang dirancang untuk memudahkan masyarakat dalam mengajukan layanan gadai secara praktis, mudah, dan transparan. Melalui Gadaikan, pengguna dapat melakukan pengajuan gadai dengan berbagai kategori aset, mulai dari barang elektronik, emas, hingga BPKB kendaraan.\n\n'
+                      'Aplikasi ini menyediakan berbagai fitur pendukung, seperti pengajuan gadai secara online, informasi estimasi nilai barang, pemantauan status pengajuan, serta riwayat transaksi dalam satu platform.\n\n'
+                      'Gadaikan dikembangkan sebagai prototipe aplikasi untuk memberikan gambaran pengalaman layanan gadai digital yang modern, efisien, dan mudah diakses oleh pengguna.',
                     ),
                   ),
                 ],

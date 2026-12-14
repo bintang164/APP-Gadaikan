@@ -1,6 +1,6 @@
 import 'dart:typed_data';
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import '../widgets/status_badge.dart';
 
 enum PawnCategory {
@@ -932,17 +932,20 @@ class FaqItem {
   const FaqItem({
     required this.question,
     required this.answer,
+    this.category = 'Umum',
     this.isDemo = false,
   });
 
   final String question;
   final String answer;
+  final String category;
   final bool isDemo;
 
   factory FaqItem.fromApiJson(Map<String, dynamic> json) {
     return FaqItem(
       question: '${json['question'] ?? ''}',
       answer: '${json['answer'] ?? ''}',
+      category: '${json['category'] ?? 'Umum'}',
       isDemo: json['is_demo'] == true,
     );
   }

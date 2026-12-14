@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import '../../../core/state/app_state.dart';
 import '../../../core/widgets/app_bottom_navigation.dart';
 import '../../history/screens/history_screen.dart';

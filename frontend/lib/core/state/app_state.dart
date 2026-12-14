@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import '../models/gadaikan_models.dart';
 import '../services/gadaikan_repository.dart';
 
@@ -256,8 +256,9 @@ class AppState extends ChangeNotifier {
 
   Future<bool> initialize() async {
     _user = await _repository.restoreSession();
-    _simulationConfig = await _repository.getSimulationConfig();
-    _categories = await _repository.getCategories();
+    // Endpoint kategori & simulasi memerlukan token (auth:sanctum).
+    // Jangan dipanggil saat belum login agar pengguna baru tetap bisa
+    // membuka halaman onboarding/login/registrasi.
     if (_user != null) {
       await refreshAllData();
     }

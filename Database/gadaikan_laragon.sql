@@ -349,6 +349,7 @@ CREATE TABLE IF NOT EXISTS `faqs` (
   `id` bigint unsigned NOT NULL AUTO_INCREMENT,
   `question` text NOT NULL,
   `answer` text NOT NULL,
+  `category` varchar(50) NOT NULL DEFAULT 'Umum',
   `is_demo` tinyint(1) NOT NULL DEFAULT '0',
   `created_at` timestamp NULL DEFAULT NULL,
   `updated_at` timestamp NULL DEFAULT NULL,
@@ -404,6 +405,7 @@ SELECT * FROM (
   UNION ALL SELECT '0001_01_01_000034_create_admin_activity_logs_table', 1
   UNION ALL SELECT '0001_01_01_000035_create_faqs_table', 1
   UNION ALL SELECT '0001_01_01_000036_create_simulation_configs_table', 1
+  UNION ALL SELECT '2026_12_14_000001_add_category_to_faqs_table', 1
 ) AS seed
 WHERE NOT EXISTS (
   SELECT 1 FROM `migrations` m WHERE m.migration = seed.migration
@@ -477,22 +479,53 @@ ON DUPLICATE KEY UPDATE
   `updated_at` = NOW();
 
 INSERT INTO `outlets` (`name`, `address`, `city`, `hours`, `phone`, `is_demo`, `created_at`, `updated_at`)
-SELECT 'Gadaikan Cabang Demo Pusat',
-       'Jl. Contoh No. 1 (alamat demo, bukan outlet nyata)',
-       'Jakarta', 'Senin - Jumat, 09.00 - 16.00 WIB', '(021) 000-0000', 1, NOW(), NOW()
-WHERE NOT EXISTS (SELECT 1 FROM `outlets` WHERE `name` = 'Gadaikan Cabang Demo Pusat');
+SELECT 'Gadaikan Cabang Jambi',
+       'Jl. H. Adam Malik No. 88, Kota Jambi',
+       'Jambi', 'Senin - Jumat, 09.00 - 16.00 WIB', '08117456322', 1, NOW(), NOW()
+WHERE NOT EXISTS (SELECT 1 FROM `outlets` WHERE `name` = 'Gadaikan Cabang Jambi');
 
 INSERT INTO `promotions` (`title`, `period`, `summary`, `terms`, `badge_text`, `is_demo`, `created_at`, `updated_at`)
-SELECT 'Promo Contoh (Demo)', 'Berlaku selama masa demo',
-       'Contoh informasi promo untuk menguji tampilan aplikasi. Bukan promo resmi.',
-       'Tidak dapat dicairkan atau ditukar dengan uang.', 'Simulasi Demo', 1, NOW(), NOW()
-WHERE NOT EXISTS (SELECT 1 FROM `promotions` WHERE `title` = 'Promo Contoh (Demo)');
+SELECT 'Promo Desember: Hadiah Emas 10 Gram', '1 - 31 Desember 2026',
+       'Ajukan gadai di Gadaikan Cabang Jambi selama Desember 2026 dan dapatkan hadiah emas 10 gram untuk pengajuan terpilih.',
+       'Berlaku 1 - 31 Desember 2026. Minimal nilai pinjaman Rp5.000.000 dan pengajuan disetujui. Hadiah diberikan setelah akad selesai. Syarat dan ketentuan berlaku.',
+       'Promo Desember', 1, NOW(), NOW()
+WHERE NOT EXISTS (SELECT 1 FROM `promotions` WHERE `title` = 'Promo Desember: Hadiah Emas 10 Gram');
 
-INSERT INTO `faqs` (`question`, `answer`, `is_demo`, `created_at`, `updated_at`)
-SELECT 'Apakah data di aplikasi ini nyata?',
-       'Sebagian data adalah simulasi demo untuk keperluan pengujian. Tidak ada transaksi uang sungguhan.',
-       1, NOW(), NOW()
-WHERE NOT EXISTS (SELECT 1 FROM `faqs` WHERE `question` = 'Apakah data di aplikasi ini nyata?');
+INSERT INTO `faqs` (`question`, `answer`, `category`, `is_demo`, `created_at`, `updated_at`)
+SELECT seed.question, seed.answer, seed.category, 1, NOW(), NOW()
+FROM (
+  SELECT 'Apakah data di aplikasi ini nyata?' AS question,
+         'Data yang ditampilkan merupakan data simulasi untuk keperluan pengujian dan pengembangan aplikasi. Tidak terdapat transaksi gadai atau pembayaran uang sungguhan.' AS answer,
+         'Umum' AS category
+  UNION ALL SELECT 'Apa itu aplikasi Gadaikan?',
+         'Gadaikan merupakan platform digital yang dirancang untuk memudahkan pengguna dalam melakukan pengajuan gadai barang secara online melalui perangkat mobile.',
+         'Umum'
+  UNION ALL SELECT 'Barang apa saja yang bisa digadaikan?',
+         'Gadaikan menyediakan kategori pengajuan untuk barang elektronik, emas, dan BPKB kendaraan.',
+         'Pengajuan Gadai'
+  UNION ALL SELECT 'Bagaimana cara mengajukan gadai?',
+         'Pilih kategori barang, lengkapi informasi barang, unggah foto atau dokumen yang diperlukan, kemudian kirim pengajuan melalui aplikasi.',
+         'Pengajuan Gadai'
+  UNION ALL SELECT 'Apakah pengajuan gadai bisa dilakukan secara online?',
+         'Pengguna dapat mengisi dan mengirimkan data pengajuan melalui aplikasi tanpa harus mengisi formulir secara manual.',
+         'Pengajuan Gadai'
+  UNION ALL SELECT 'Bagaimana cara mengetahui status pengajuan?',
+         'Pengguna dapat memantau perkembangan pengajuan melalui menu Pengajuan.',
+         'Status Pengajuan'
+  UNION ALL SELECT 'Apa yang terjadi jika pengajuan ditolak?',
+         'Status pengajuan akan menampilkan hasil pemeriksaan. Pengguna dapat melihat kembali informasi pengajuannya.',
+         'Status Pengajuan'
+  UNION ALL SELECT 'Bagaimana cara mengubah data profil?',
+         'Buka menu Profil, pilih Ubah Data Profil, kemudian sesuaikan informasi yang ingin diperbarui.',
+         'Akun dan Profil'
+  UNION ALL SELECT 'Apakah saya bisa mengganti nomor telepon?',
+         'Pengguna dapat memperbarui informasi profil melalui menu pengaturan profil apabila fitur tersebut tersedia.',
+         'Akun dan Profil'
+  UNION ALL SELECT 'Apakah data pribadi saya aman?',
+         'Aplikasi Gadaikan dirancang dengan memperhatikan keamanan informasi pengguna. Namun, pada versi prototipe ini, fitur keamanan dan pengelolaan data masih dalam tahap pengembangan.',
+         'Keamanan dan Privasi'
+) AS seed
+WHERE NOT EXISTS (SELECT 1 FROM `faqs` f WHERE f.question = seed.question);
 
 SET FOREIGN_KEY_CHECKS = 1;
 

@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'app_colors.dart';
 
 /// Typography scale following DESIGN_Gadaikan.md (max 3 weights per screen).

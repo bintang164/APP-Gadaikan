@@ -30,6 +30,7 @@ class ContentController extends Controller
                 'id' => $faq->id,
                 'question' => $faq->question,
                 'answer' => $faq->answer,
+                'category' => $faq->category ?? 'Umum',
                 'is_demo' => (bool) $faq->is_demo,
             ]),
         ]);

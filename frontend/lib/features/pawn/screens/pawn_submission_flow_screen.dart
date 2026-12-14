@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:image_picker/image_picker.dart';
 import '../../../core/config/app_config.dart';
@@ -190,7 +190,7 @@ class _PawnSubmissionFlowScreenState extends State<PawnSubmissionFlowScreen> {
         _deviceTypeChoice = draft.text('deviceTypeChoice');
         _physicalChoice = draft.text('physicalChoice');
         _functionChoice = draft.text('functionChoice');
-        _accessories = draft.list('accessories');
+        _accessories = List<String>.of(draft.list('accessories'));
         _deviceTypeCtrl.text = draft.text('deviceType') ?? '';
         _brandCtrl.text = draft.text('brand') ?? '';
         _modelCtrl.text = draft.text('model') ?? '';
@@ -551,11 +551,13 @@ class _PawnSubmissionFlowScreenState extends State<PawnSubmissionFlowScreen> {
       if (file == null || !mounted) return;
 
       final int size = await file.length();
+      final Uint8List bytes = await file.readAsBytes();
       final PickedDocument picked = PickedDocument(
         path: file.path,
         name: file.name,
         sizeBytes: size,
         mimeType: file.mimeType,
+        bytes: bytes,
       );
       final String? validationError = DocumentValidation.validate(picked);
       if (validationError != null) {
@@ -564,7 +566,6 @@ class _PawnSubmissionFlowScreenState extends State<PawnSubmissionFlowScreen> {
         return;
       }
 
-      final Uint8List preview = await file.readAsBytes();
       if (!mounted) return;
       final PawnDocument document = PawnDocument(
         id: 'doc-${DateTime.now().microsecondsSinceEpoch}',
@@ -575,7 +576,7 @@ class _PawnSubmissionFlowScreenState extends State<PawnSubmissionFlowScreen> {
         localPath: file.path,
         mimeType: file.mimeType,
         fileSizeBytes: size,
-        previewBytes: preview,
+        previewBytes: bytes,
         uploadProgress: 0,
         isDemo: _uploadService.isMock,
       );
@@ -663,6 +664,7 @@ class _PawnSubmissionFlowScreenState extends State<PawnSubmissionFlowScreen> {
         name: doc.fileName,
         sizeBytes: doc.fileSizeBytes ?? 0,
         mimeType: doc.mimeType,
+        bytes: doc.previewBytes,
       ),
     );
   }
