@@ -500,6 +500,7 @@ class MockGadaikanRepository implements GadaikanRepository {
           app.status == ApplicationStatus.offerAccepted,
       'rejected' => app.status == ApplicationStatus.rejected ||
           app.status == ApplicationStatus.offerDeclined,
+      'cancelled' => app.status == ApplicationStatus.cancelled,
       _ => app.status.name == status,
     };
   }

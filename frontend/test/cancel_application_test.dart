@@ -57,6 +57,10 @@ void main() {
       expect(cancelled.status, ApplicationStatus.cancelled);
       expect(cancelled.statusHistory.last.status, ApplicationStatus.cancelled);
 
+      final PagedApplications cancelledPage = await repository
+          .getApplicationsPage(status: 'cancelled');
+      expect(cancelledPage.items.map((app) => app.id), ['app-2']);
+
       // app-1 berstatus approved (sudah ada penawaran): tidak bisa dibatalkan.
       expect(() => repository.cancelApplication('app-1'), throwsException);
     },
@@ -89,8 +93,51 @@ void main() {
     await tester.tap(find.text('Ya, Batalkan'));
     await pumpDelays(tester, 4);
 
-    expect(find.text('Dibatalkan'), findsOneWidget);
+    // Teks "Dibatalkan" muncul pada chip filter dan badge status kartu.
+    expect(find.text('Dibatalkan'), findsWidgets);
     expect(find.text('Batalkan Pengajuan'), findsNothing);
+  });
+
+  testWidgets('filter Dibatalkan hanya menampilkan pengajuan batal', (
+    WidgetTester tester,
+  ) async {
+    // Lebar besar agar semua chip filter muat tanpa scroll horizontal
+    // (font test Ahem membuat teks jauh lebih lebar dari font asli).
+    tester.view.physicalSize = const Size(1600, 2400);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    final MockGadaikanRepository repository = MockGadaikanRepository();
+    // Future.delayed di repository harus dimajukan lewat pump (FakeAsync),
+    // bukan ditunggu langsung, agar test tidak menggantung.
+    final Future<PawnApplication> cancelFuture =
+        repository.cancelApplication('app-2');
+    await tester.pump(const Duration(milliseconds: 500));
+    await cancelFuture;
+
+    final AppState state = AppState(repository);
+    state.initialize();
+    await tester.pumpWidget(
+      MaterialApp(
+        home: AppStateScope(state: state, child: const ApplicationListScreen()),
+      ),
+    );
+    await pumpDelays(tester, 5);
+
+    final Finder cancelledChip = find.widgetWithText(
+      ChoiceChip,
+      'Dibatalkan',
+    );
+    expect(cancelledChip, findsOneWidget);
+
+    await tester.pump(const Duration(milliseconds: 150));
+    await tester.tap(cancelledChip);
+    await pumpDelays(tester, 4);
+
+    expect(find.text('GDK-2026-0002'), findsOneWidget);
+    expect(find.text('GDK-2026-0001'), findsNothing);
+    expect(find.text('GDK-2026-0003'), findsNothing);
   });
 
   testWidgets('detail status aktif menampilkan tombol batal dan dialog', (

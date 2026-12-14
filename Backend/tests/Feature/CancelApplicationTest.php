@@ -100,4 +100,30 @@ class CancelApplicationTest extends TestCase
             ->postJson("/api/pawn-applications/{$application['id']}/cancel")
             ->assertNotFound();
     }
+
+    public function test_filter_dibatalkan_hanya_menampilkan_pengajuan_batal(): void
+    {
+        $token = $this->registerCustomer();
+        $cancelled = $this->submitApplication($token);
+        $active = $this->submitApplication($token);
+
+        $this->withToken($token)
+            ->postJson("/api/pawn-applications/{$cancelled['id']}/cancel")
+            ->assertOk();
+
+        $filtered = $this->withToken($token)
+            ->getJson('/api/pawn-applications?status=cancelled')
+            ->assertOk()
+            ->json('data');
+
+        $this->assertCount(1, $filtered);
+        $this->assertSame($cancelled['code'], $filtered[0]['code']);
+        $this->assertSame('cancelled', $filtered[0]['status']);
+
+        $this->withToken($token)
+            ->getJson('/api/pawn-applications?status=submitted')
+            ->assertOk()
+            ->assertJsonFragment(['code' => $active['code']])
+            ->assertJsonMissing(['code' => $cancelled['code']]);
+    }
 }

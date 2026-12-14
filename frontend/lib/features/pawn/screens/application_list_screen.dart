@@ -27,6 +27,7 @@ class _ApplicationListScreenState extends State<ApplicationListScreen> {
     _Filter(key: 'revision_required', label: 'Perlu Perbaikan'),
     _Filter(key: 'approved', label: 'Disetujui'),
     _Filter(key: 'rejected', label: 'Ditolak'),
+    _Filter(key: 'cancelled', label: 'Dibatalkan'),
   ];
 
   bool _initialized = false;
