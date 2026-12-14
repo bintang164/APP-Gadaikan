@@ -148,7 +148,7 @@ async function login() {
       method: 'POST',
       body: {
         identifier: $('adminIdentifier').value.trim(),
-        password: $('adminPassword').value,
+        password: $('adminPassword').value.trim(),
       },
     });
     state.token = result.token || result.access_token || '';

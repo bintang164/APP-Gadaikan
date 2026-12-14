@@ -16,12 +16,12 @@ class AuthController extends Controller
     public function register(RegisterRequest $request): JsonResponse
     {
         $user = User::create([
-            'name' => $request->string('name')->toString(),
-            'phone' => $request->string('phone')->toString(),
+            'name' => trim($request->string('name')->toString()),
+            'phone' => trim($request->string('phone')->toString()),
             'email' => $request->filled('email')
-                ? $request->string('email')->toString()
+                ? trim($request->string('email')->toString())
                 : null,
-            'password' => $request->string('password')->toString(),
+            'password' => trim($request->string('password')->toString()),
             'role' => 'customer',
         ]);
 
@@ -37,13 +37,14 @@ class AuthController extends Controller
 
     public function login(LoginRequest $request): JsonResponse
     {
-        $identifier = $request->string('identifier')->toString();
+        $identifier = trim($request->string('identifier')->toString());
+        $password = trim($request->string('password')->toString());
 
         $user = User::where('email', $identifier)
             ->orWhere('phone', $identifier)
             ->first();
 
-        if (! $user || ! Hash::check($request->string('password')->toString(), $user->password)) {
+        if (! $user || ! Hash::check($password, $user->password)) {
             return response()->json([
                 'message' => 'Nomor HP/email atau kata sandi salah. Periksa kembali data kamu.',
                 'errors' => [

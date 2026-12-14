@@ -39,7 +39,7 @@ class ApiAuthService implements AuthService {
         '/login',
         data: <String, dynamic>{
           'identifier': identifier.trim(),
-          'password': password,
+          'password': password.trim(),
           'device_name': deviceName,
         },
       );
@@ -76,8 +76,8 @@ class ApiAuthService implements AuthService {
           'name': name.trim(),
           'phone': phone.trim(),
           'email': (email == null || email.trim().isEmpty) ? null : email.trim(),
-          'password': password,
-          'password_confirmation': password,
+          'password': password.trim(),
+          'password_confirmation': password.trim(),
           'device_name': deviceName,
         },
       );

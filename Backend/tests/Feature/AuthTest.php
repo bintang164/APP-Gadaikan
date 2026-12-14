@@ -86,4 +86,15 @@ class AuthTest extends TestCase
             ->assertOk()
             ->assertJsonStructure(['total', 'submitted', 'approved']);
     }
+
+    public function test_login_ignores_surrounding_whitespace(): void
+    {
+        $this->seed(AdminSeeder::class);
+
+        $this->postJson('/api/login', [
+            'identifier' => ' admin.demo@gadaikan.test ',
+            'password' => ' demo1234 ',
+        ])->assertOk()
+            ->assertJsonPath('user.email', 'admin.demo@gadaikan.test');
+    }
 }
